@@ -1,174 +1,74 @@
-# Ferien- und Überzeitplaner
+# Vacation & Overtime Planner
 
-Persönliche App (SAP CAP, SQLite, Fiori), die Überzeit-Saldo und Ferienguthaben
-aus Kimai berechnet und zukünftige Abwesenheiten mit Prognose plant.
+Vacation and overtime planner that calculates overtime balance and vacation entitlement (incl. the Swiss carry-over deadline of January 31), pulling working hours automatically from [Kimai](https://www.kimai.org/) via its API.
 
-## Einrichten
+<!-- Screenshot: replace the path below with your own image, e.g. docs/dashboard.png -->
+![Dashboard](docs/dashboard.png)
+
+## Tech stack
+
+- **SAP Cloud Application Programming Model (CAP)**, Node.js
+- **OData V4** service with SAP Fiori Elements (List Report / Object Page) and a SAPUI5 dashboard
+- **Kimai REST API** as the source of working hours
+- SQLite for planning data, Docker for deployment, `node:test` for automated tests
+
+## Features
+
+- **Overtime balance**: actual hours from Kimai minus target hours per weekday, starting from a configurable cutoff date; overtime carries over into the next year.
+- **Working-day calendar**: public holidays of the canton of Zug (via `date-holidays`), adjustable holiday overrides and custom days off (e.g. company bridge days).
+- **Vacation entitlement**: taken, planned and open days per calendar year. The remainder of a year stays valid until January 31 of the following year; vacation days in January are deducted from the previous year's remainder first. Over-use is deducted from the next year's entitlement.
+- **Expiry warnings** for vacation days that are not yet planned before their deadline.
+- **Absence planning** (vacation, compensation day, day off) with date-range selection, status *planned / approved*, computed working days and effect on balance or vacation, and warnings for overlaps.
+- **Forecast** of the balance and of expiring vacation days for a target date (default: the next January 31 deadline).
+- **Dashboard** with current balance, vacation (previous-year remainder and current entitlement shown separately), current week, monthly overview and forecast; responsive for desktop and mobile.
+- **Kimai integration**: read-only client with paging and a 5-minute cache. The API token stays on the server and is never logged or sent to the browser.
+- **Optional vacation sync to Kimai** (disabled by default): creates one timesheet per approved vacation day, keeps them in sync on changes or deletion, shows a preview that must be confirmed, and only ever modifies entries it created itself (stored ID plus tag).
+- **Automated tests** for target hours, holidays, balance, vacation rules, forecast, the OData service and the Kimai sync (against an in-memory fake Kimai server, using synthetic test data).
+
+## Setup
+
+**Requirements:** Node.js 22 or later, a Kimai instance with an API token.
 
 ```bash
 npm install
-cp .env.example .env   # KIMAI_URL und KIMAI_TOKEN eintragen
-npm run watch          # http://localhost:4004
+cp .env.example .env
 ```
 
-- Kimai wird gelesen (Antworten 5 Minuten zwischengespeichert). Geschrieben wird
-  **nur** durch die Ferien-Synchronisation, und nur wenn `KIMAI_SYNC_ENABLED=true` gesetzt ist.
-- Der Token bleibt auf dem Server; er wird weder geloggt noch an den Browser geliefert.
-- Die Datenbank `db/planner.sqlite` wird beim Start angelegt bzw. aktualisiert
-  (Schema-Evolution, bestehende Daten bleiben erhalten).
-- Regeln (Stichtag, Soll pro Tag, Ferienanspruch, Feiertagsregion, Kimai-Projekt-
-  und Tätigkeitsnamen) stehen in `package.json` unter `cds.planner`.
+Set the environment variables in `.env` (see [`.env.example`](.env.example)):
 
-## Oberfläche
+| Variable | Required | Description |
+|---|---|---|
+| `KIMAI_URL` | yes | Base URL of the Kimai instance, e.g. `https://kimai.example.com` |
+| `KIMAI_TOKEN` | yes | Kimai API token (Bearer) |
+| `KIMAI_SYNC_ENABLED` | no | `true` enables writing approved vacation to Kimai; default `false` |
+| `PLANNER_URL` | no | Public URL of the app, used as a link in synced Kimai entries |
 
-Nach `npm run watch` unter http://localhost:4004:
+Business rules (cutoff date, target hours per day, vacation days per year, carry-over deadline, holiday region, Kimai project and activity names) are configured in `package.json` under `cds.planner`.
 
-- **Dashboard** (Startseite `/`): Saldo heute (bis und mit gestern), Ferien
-  (Anspruch / bezogen / geplant / offen) mit Verfall-Warnung, diese Woche,
-  Prognose per nächster Ferienfrist 31.01. (Zieldatum wählbar) und Monatsübersicht ab
-  Oktober 2026. Die Ferienkarte zeigt den Rest des Vorjahres (mit Frist) und den
-  Anspruch des laufenden Jahres getrennt.
-  „Aktualisieren“ lädt die Daten frisch aus Kimai (ohne Zwischenspeicher).
-- **Abwesenheiten planen** (`/planning/webapp/index.html`): Ferien, Kompensation und
-  freie Tage erfassen; der Zeitraum wird in einem Kalender gewählt (erster und letzter Tag). Pro Abwesenheit werden Arbeitstage und Wirkung (Ferientage bzw.
-  Saldo) berechnet; Überschneidungen und Zeiträume ohne Arbeitstag werden gemeldet.
-- **Freie Tage & Feiertage** (`/daysoff/webapp/index.html`): eigene freie Tage
-  (z. B. Brückentage), Anpassungen der Feiertage im Kanton Zug und die Liste der
-  wirksamen Feiertage.
+**Start (development):**
 
-SAP Fiori Elements, UI5 1.136 (LTS) vom SAP-CDN, Sprache Deutsch (de-CH), für PC und Handy.
+```bash
+npm run watch
+```
 
-## Ferien-Synchronisation nach Kimai
+The app runs at http://localhost:4004 (dashboard on the start page). The SQLite database is created on first start; schema changes are applied without data loss.
 
-Abwesenheiten haben einen **Status** (*geplant* / *genehmigt*). Für Abwesenheiten der
-Art *Ferien* mit Status *genehmigt* legt „Mit Kimai synchronisieren…“ (Planungs-App)
-pro Arbeitstag einen Kimai-Eintrag an: Projekt „Abwesenheit“, Tätigkeit „Ferien“,
-08:00–12:48, Tag `ferienplaner`, Beschreibung mit Verweis auf die Planung.
-
-- **Vorschau mit Bestätigung**: Es wird nie automatisch geschrieben. Die Vorschau zeigt
-  jede Aktion (Anlegen, Beschreibung anpassen, Löschen, Überspringen); ausgeführt wird
-  nur, wenn sich seit der Vorschau nichts geändert hat.
-- **Änderungen und Löschungen** einer Planung (Zeitraum, Status, Art, Notiz) werden beim
-  nächsten Sync in Kimai nachgeführt; die Kimai-IDs werden in der App gespeichert.
-- **Fremde Einträge sind geschützt**: Geändert oder gelöscht werden nur Einträge, deren
-  ID in der App gespeichert ist **und** die in Kimai den Tag `ferienplaner` tragen (zudem
-  Projekt/Tätigkeit/Datum unverändert). Das wird direkt vor jedem Schreiben frisch geprüft.
-- **Übersprungen** werden Tage mit bestehendem Ferieneintrag oder bereits erfasster
-  Arbeitszeit, ausserdem Wochenenden, Feiertage und eigene freie Tage.
-- Einschalten: in der `.env` `KIMAI_SYNC_ENABLED=true`. Der Kimai-Token braucht dann die
-  Rechte, eigene Zeiteinträge anzulegen, zu bearbeiten und zu löschen (und Tags zu
-  verwenden bzw. anzulegen). Optional `PLANNER_URL=https://planer.example.ch` für einen
-  Link in der Beschreibung.
-
-## Berechnungen (OData-Funktionen)
-
-Unter `/odata/v4/planner/…`, z. B. `balance(date=null)`:
-
-| Funktion | Ergebnis |
-|---|---|
-| `balance(date)` | Saldo ab Stichtag bis und mit `date` (Standard: gestern) |
-| `monthlyOverview(until)` | Soll / Ist / Differenz / Saldo kumuliert pro Monat ab Oktober 2026 |
-| `week(date)` | Woche Mo–So mit Tageswerten; Summen bis und mit `date` (Standard: heute) |
-| `vacation(year, asOf)` | Ferien: Rest Vorjahr (gültig bis 31.01.), Anspruch / bezogen / geplant / offen, Verfall-Warnung |
-| `forecast(targetDate)` | Prognose: Saldo am Zieldatum (Standard: nächste Frist 31.01.) und verfallende Ferientage |
-| `dashboard(targetDate, refresh)` | Alle Dashboard-Daten in einem Aufruf |
-| `holidays(year)` | Wirksame Feiertage (inkl. eigener Anpassungen) |
-| `syncPreview()` | Vorschau der Ferien-Synchronisation (schreibt nichts) |
-| `syncExecute(planToken)` (Action) | Führt die Synchronisation gemäss Vorschau aus |
-| `kimaiStatus()` | Verbindungstest |
-
-Regeln: Soll 4:48 pro Wochentag, kein Soll an Wochenenden, Feiertagen (Kanton Zug)
-und eigenen freien Tagen. Ist = alle Kimai-Einträge ab Stichtag (inkl. Saldo-Übertrag
-und Abwesenheiten). Ferien: 4:48 = 1 Tag; geplante Tage zählen ab heute und nur,
-solange sie noch nicht in Kimai erfasst sind. Anspruch 25 Tage pro Jahr; Restferien
-bleiben bis **31.01. des Folgejahres** gültig. Ferientage im Januar werden zuerst vom
-Rest des Vorjahres abgezogen, ein danach verbleibender Rest verfällt am 1.2. Wer mehr
-bezieht als verfügbar, dem wird die Differenz vom Anspruch des Folgejahres abgezogen
-(Einstellungen `vacationCarryOverUntil`, `vacationStartYear`, `vacationOpeningBalance`). Prognose: normale Arbeitstage erfüllen
-genau das Soll, Kompensation kostet 4:48 pro Tag, Ferien und Frei sind Saldo-neutral.
-
-## Tests
+**Tests:**
 
 ```bash
 npm test
 ```
 
-## Kimai-Daten exportieren (lokal)
+**Docker:**
 
 ```bash
-npm run kimai:export -- 2026-01-01 2026-11-06
-```
-
-Schreibt nur Datum, Dauer, Projekt und Tätigkeit nach `kimai-export.json` (von Git
-ignoriert, da echte Zeitdaten). Die Tests verwenden ausschliesslich die synthetischen
-Daten in `test/fixtures/kimai-2026.json`.
-
-## Verbindung zu Kimai prüfen
-
-```bash
-npm run kimai:check
-```
-
-Probiert gängige URL-Varianten (http/https, mit/ohne `index.php`) und zeigt,
-unter welcher Adresse die Kimai-API antwortet. Der Token wird nie ausgegeben.
-
-## Betrieb auf dem eigenen Server (Proxmox-LXC, Docker, Nginx Proxy Manager)
-
-### 1. LXC vorbereiten
-
-- Debian-13-LXC anlegen (unprivilegiert genügt), unter *Optionen → Features*
-  **Nesting** und **keyctl** aktivieren (nötig für Docker). 1 vCPU, 512 MB RAM und
-  4 GB Disk reichen.
-- Im LXC Docker installieren:
-
-```bash
-apt update && apt install -y ca-certificates curl git
-curl -fsSL https://get.docker.com | sh
-```
-
-### 2. App installieren
-
-```bash
-git clone https://github.com/<github-user>/<repo>.git /opt/ferien-ueberzeitplaner
-cd /opt/ferien-ueberzeitplaner
-cp .env.example .env
-nano .env        # KIMAI_URL=http://<kimai-host> und KIMAI_TOKEN=… eintragen
-chmod 600 .env
 docker compose up -d --build
 ```
 
-Prüfen: `docker compose ps` zeigt `healthy`, `curl http://localhost:4004/health`
-liefert `{"status":"UP"}`. Die Datenbank liegt im Docker-Volume `planner-data`
-und bleibt bei Updates erhalten.
+The container reads `.env` at runtime and stores the database in a Docker volume. The app has no built-in authentication; when exposing it, put it behind a reverse proxy with access control.
 
-### 3. Nginx Proxy Manager
+**Helper scripts:** `npm run kimai:check` tests the connection and suggests the correct `KIMAI_URL`; `npm run kimai:export` exports Kimai entries to a local, git-ignored file.
 
-1. **Access List** anlegen (*Access Lists → Add*): Name z. B. „Planer“, unter
-   *Authorization* Benutzer und Passwort setzen. Die App selbst hat keine
-   Anmeldung – diese Zugriffsliste ist der Schutz.
-2. **Proxy Host** anlegen: Domain z. B. `planer.example.ch`, Scheme `http`,
-   Forward Hostname = IP des LXC, Port `4004`, *Block Common Exploits* an,
-   *Access List* = „Planer“. Tab *SSL*: Let's-Encrypt-Zertifikat, *Force SSL* an.
-3. Empfohlen: Port 4004 des LXC nur für den Nginx Proxy Manager freigeben
-   (Proxmox-Firewall am LXC: eingehend TCP 4004 nur von der NPM-IP), damit niemand
-   im LAN die Anmeldung über `http://<LXC-IP>:4004` umgehen kann.
+## Development approach
 
-Auf dem Handy die Seite öffnen und über *Zum Startbildschirm hinzufügen* wie eine
-App ablegen.
-
-### 4. Update, Logs, Backup
-
-```bash
-cd /opt/ferien-ueberzeitplaner && git pull && docker compose up -d --build
-```
-
-```bash
-docker compose logs -f
-```
-
-- Ein Proxmox-Backup des LXC sichert die Datenbank (Docker-Volume) mit.
-- Einzelne Sicherung der Datenbankdatei:
-
-```bash
-docker compose cp planner:/app/data/planner.sqlite ./planner-backup.sqlite
-```
+This project was built with AI-assisted development using Claude Code. I defined the requirements and business rules (working-time model, vacation and carry-over rules, Kimai integration, safety constraints for writing to Kimai), split the work into stages (data model and Kimai connection, calculation, planning UI, dashboard and forecast, deployment, then extensions) and reviewed and tested every stage — including against real data from my own Kimai instance — before moving on.
