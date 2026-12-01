@@ -1,0 +1,88 @@
+{
+  "name": "Ferien--und-Ueberzeitplaner",
+  "version": "1.0.0",
+  "description": "Ferien- und Überzeitplaner mit SAP CAP und Kimai",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@cap-js/sqlite": "^3",
+    "@sap/cds": "^10",
+    "date-holidays": "^3.38.0"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
+    "@sap/cds-dk": "^10.2.1"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "deploy": "cds deploy",
+    "test": "node --import ./test/setup.js --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "kimai:export": "node scripts/kimai-export.js",
+    "kimai:check": "node scripts/kimai-check.js"
+  },
+  "cds": {
+    "i18n": {
+      "default_language": "de"
+    },
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db/planner.sqlite"
+        },
+        "schema_evolution": "auto"
+      },
+      "[test]": {
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "url": ":memory:"
+          }
+        }
+      },
+      "[production]": {
+        "db": {
+          "kind": "sqlite",
+          "credentials": {
+            "url": "/app/data/planner.sqlite"
+          },
+          "schema_evolution": "auto"
+        },
+        "auth": {
+          "kind": "dummy"
+        }
+      }
+    },
+    "planner": {
+      "cutoffDate": "2026-10-01",
+      "targetSecondsPerDay": 17280,
+      "vacationDaysPerYear": 25,
+      "vacationCarryOverUntil": "01-31",
+      "vacationStartYear": 2026,
+      "vacationOpeningBalance": 0,
+      "holidays": {
+        "country": "CH",
+        "state": "ZG",
+        "types": [
+          "public",
+          "optional"
+        ]
+      },
+      "kimai": {
+        "cacheSeconds": 300,
+        "pageSize": 250,
+        "projects": {
+          "carryOver": "Saldo-Übertrag",
+          "absence": "Abwesenheit"
+        },
+        "activities": {
+          "vacation": "Ferien"
+        }
+      }
+    }
+  },
+  "private": true
+}

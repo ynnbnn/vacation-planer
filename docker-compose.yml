@@ -1,0 +1,18 @@
+services:
+  planner:
+    build: .
+    image: ferien-ueberzeitplaner:latest
+    container_name: ferien-ueberzeitplaner
+    restart: unless-stopped
+    ports:
+      - "4004:4004"
+    # KIMAI_URL and KIMAI_TOKEN – the file stays on the server, never in the image
+    env_file:
+      - .env
+    environment:
+      TZ: Europe/Zurich
+    volumes:
+      - planner-data:/app/data
+
+volumes:
+  planner-data:

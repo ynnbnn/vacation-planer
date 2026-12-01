@@ -1,0 +1,241 @@
+{
+  "note": "Synthetic test data (not real time records).",
+  "from": "2026-01-01",
+  "to": "2026-11-06",
+  "entries": [
+    {
+      "date": "2026-02-16",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-02-17",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-02-18",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-02-19",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-02-20",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-07-06",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-07-07",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-07-08",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-07-09",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-07-10",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-09-28",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-09-29",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-09-30",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-10-01",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-02",
+      "duration": 17280,
+      "project": "Abwesenheit",
+      "activity": "Ferien"
+    },
+    {
+      "date": "2026-10-03",
+      "duration": 144000,
+      "project": "Saldo-Übertrag",
+      "activity": "Übertrag"
+    },
+    {
+      "date": "2026-10-05",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-06",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-07",
+      "duration": 18000,
+      "project": "Intern",
+      "activity": "Meeting"
+    },
+    {
+      "date": "2026-10-08",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-09",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-12",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-13",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-14",
+      "duration": 18000,
+      "project": "Intern",
+      "activity": "Meeting"
+    },
+    {
+      "date": "2026-10-15",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-16",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-19",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-20",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-21",
+      "duration": 18000,
+      "project": "Intern",
+      "activity": "Meeting"
+    },
+    {
+      "date": "2026-10-22",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-23",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-26",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-27",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-28",
+      "duration": 18000,
+      "project": "Intern",
+      "activity": "Meeting"
+    },
+    {
+      "date": "2026-10-29",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-10-30",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-11-02",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-11-03",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    },
+    {
+      "date": "2026-11-05",
+      "duration": 18000,
+      "project": "Kundenprojekt",
+      "activity": "Entwicklung"
+    }
+  ]
+}

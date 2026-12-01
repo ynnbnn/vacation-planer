@@ -1,0 +1,18 @@
+<core:FragmentDefinition xmlns:core="sap.ui.core" xmlns="sap.m">
+  <!-- Period (Von–Bis) entered in one calendar: first click = start, second click = end -->
+  <VBox core:require="{ handler: 'planner/planning/ext/PeriodField' }" width="100%">
+    <DateRangeSelection
+      visible="{ui>/isEditable}"
+      displayFormat="dd.MM.yyyy"
+      delimiter="–"
+      required="true"
+      width="100%"
+      placeholder="Zeitraum wählen, z. B. 21.12.2026 – 31.12.2026"
+      dateValue="{ path: 'dateFrom', targetType: 'any', formatter: 'handler.toDate' }"
+      secondDateValue="{ path: 'dateTo', targetType: 'any', formatter: 'handler.toDate' }"
+      change="handler.onChange"/>
+    <Text
+      visible="{= !${ui>/isEditable} }"
+      text="{ parts: [{ path: 'dateFrom', targetType: 'any' }, { path: 'dateTo', targetType: 'any' }], formatter: 'handler.periodText' }"/>
+  </VBox>
+</core:FragmentDefinition>

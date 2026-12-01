@@ -1,0 +1,221 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "planner.daysoff",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": "de"
+    },
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/planner/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "planner.daysoff.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": "de"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "DaysOffList",
+          "target": "DaysOffList"
+        },
+        {
+          "pattern": "CustomDaysOff({key}):?query:",
+          "name": "CustomDaysOffObjectPage",
+          "target": "CustomDaysOffObjectPage"
+        },
+        {
+          "pattern": "HolidayOverrides({key}):?query:",
+          "name": "HolidayOverridesObjectPage",
+          "target": "HolidayOverridesObjectPage"
+        }
+      ],
+      "targets": {
+        "DaysOffList": {
+          "type": "Component",
+          "id": "DaysOffList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/CustomDaysOff",
+              "variantManagement": "None",
+              "initialLoad": "Enabled",
+              "hideFilterBar": true,
+              "views": {
+                "paths": [
+                  {
+                    "key": "daysoff",
+                    "entitySet": "CustomDaysOff",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#tab"
+                  },
+                  {
+                    "key": "overrides",
+                    "entitySet": "HolidayOverrides",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#tab"
+                  },
+                  {
+                    "key": "holidays",
+                    "entitySet": "EffectiveHolidays",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#tab"
+                  }
+                ]
+              },
+              "navigation": {
+                "CustomDaysOff": {
+                  "detail": {
+                    "route": "CustomDaysOffObjectPage"
+                  }
+                },
+                "HolidayOverrides": {
+                  "detail": {
+                    "route": "HolidayOverridesObjectPage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "/CustomDaysOff/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "Multi"
+                  }
+                },
+                "/HolidayOverrides/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "Multi"
+                  }
+                },
+                "/EffectiveHolidays/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None"
+                  }
+                }
+              },
+              "content": {
+                "header": {
+                  "actions": {
+                    "toDashboard": {
+                      "press": "planner.daysoff.ext.Actions.toDashboard",
+                      "text": "Dashboard",
+                      "enabled": true,
+                      "visible": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "CustomDaysOffObjectPage": {
+          "type": "Component",
+          "id": "CustomDaysOffObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/CustomDaysOff",
+              "editableHeaderContent": false,
+              "content": {
+                "header": {
+                  "actions": {
+                    "toDashboard": {
+                      "press": "planner.daysoff.ext.Actions.toDashboard",
+                      "text": "Dashboard",
+                      "enabled": true,
+                      "visible": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "HolidayOverridesObjectPage": {
+          "type": "Component",
+          "id": "HolidayOverridesObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/HolidayOverrides",
+              "editableHeaderContent": false,
+              "content": {
+                "header": {
+                  "actions": {
+                    "toDashboard": {
+                      "press": "planner.daysoff.ext.Actions.toDashboard",
+                      "text": "Dashboard",
+                      "enabled": true,
+                      "visible": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

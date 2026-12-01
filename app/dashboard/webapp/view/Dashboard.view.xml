@@ -1,0 +1,186 @@
+<mvc:View
+  controllerName="planner.dashboard.controller.Dashboard"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  xmlns:card="sap.f.cards"
+  xmlns:core="sap.ui.core"
+  displayBlock="true">
+  <App id="app">
+    <Page id="page" busy="{view>/busy}" busyIndicatorDelay="300">
+      <customHeader>
+        <OverflowToolbar id="header">
+          <Title text="{i18n>title}" level="H1"/>
+          <ToolbarSpacer/>
+          <Button id="btnPlanning" icon="sap-icon://general-leave-request" text="{i18n>planAbsences}" type="Transparent" press=".onNavPlanning">
+            <layoutData><OverflowToolbarLayoutData priority="High"/></layoutData>
+          </Button>
+          <Button id="btnDaysOff" icon="sap-icon://calendar" text="{i18n>daysOff}" type="Transparent" press=".onNavDaysOff">
+            <layoutData><OverflowToolbarLayoutData priority="Low"/></layoutData>
+          </Button>
+          <Button id="btnRefresh" icon="sap-icon://refresh" tooltip="{i18n>refresh}" text="{i18n>refresh}" type="Transparent" press=".onRefresh">
+            <layoutData><OverflowToolbarLayoutData priority="NeverOverflow"/></layoutData>
+          </Button>
+        </OverflowToolbar>
+      </customHeader>
+
+      <MessageStrip id="kimaiStrip" class="dashStrip" type="Error" showIcon="true"
+        visible="{= !${/kimaiOk} &amp;&amp; !!${/message} }" text="{/message}"/>
+      <MessageStrip id="vacationStrip" class="dashStrip" showIcon="true"
+        visible="{= ${/kimaiOk} === true &amp;&amp; (${/vacation/warningLevel} === 'warning' || ${/vacation/warningLevel} === 'error') }"
+        type="{= ${/vacation/warningLevel} === 'error' ? 'Error' : 'Warning' }"
+        text="{/vacation/warning}"/>
+
+      <FlexBox id="grid" renderType="Bare" wrap="Wrap" alignItems="Start" class="dashGrid" visible="{= ${/kimaiOk} === true }">
+
+        <!-- Balance today -->
+        <f:Card id="cardBalance" class="dashCard">
+          <f:header>
+            <card:Header title="{i18n>balanceToday}" subtitle="{ path: '/balance/asOf', formatter: '.fmt.asOfText' }" iconSrc="sap-icon://time-account"/>
+          </f:header>
+          <f:content>
+            <VBox class="dashBody">
+              <ObjectNumber id="balanceNumber" class="dashBig" number="{/balance/balanceText}" unit="Std."
+                state="{ path: '/balance/balance', formatter: '.fmt.balanceState' }" emphasized="true"/>
+              <Label text="{i18n>targetActualSince} ({ path: '/balance/cutoffDate', formatter: '.fmt.date' })" class="sapUiSmallMarginTop"/>
+              <Text text="{/balance/targetText} / {/balance/actualText}"/>
+            </VBox>
+          </f:content>
+        </f:Card>
+
+        <!-- Vacation -->
+        <f:Card id="cardVacation" class="dashCard">
+          <f:header>
+            <card:Header title="{i18n>vacation}" subtitle="{ path: '/vacation/asOf', formatter: '.fmt.standText' }" iconSrc="sap-icon://general-leave-request"/>
+          </f:header>
+          <f:content>
+            <VBox class="dashBody">
+              <!-- rest of the previous year, valid until 31.01. -->
+              <Title text="{i18n>carryOver} {/vacation/carryOverYear}" level="H6" class="dashSection"/>
+              <ObjectStatus id="carryOver"
+                text="{ parts: ['/vacation/carryOverDays', '/vacation/carryOverTakenDays', '/vacation/carryOverPlannedDays', '/vacation/carryOverOpenDays', '/vacation/carryOverDeadline', '/vacation/carryOverExpired'], formatter: '.fmt.carryOverText' }"
+                state="{ parts: ['/vacation/carryOverDays', '/vacation/carryOverOpenDays', '/vacation/carryOverExpired'], formatter: '.fmt.carryOverState' }"/>
+
+              <!-- entitlement of the current year, rest valid until 31.01. of the following year -->
+              <Title text="{i18n>entitlement} {/vacation/year}" level="H6" class="dashSection sapUiSmallMarginTop"/>
+              <Text text="{ parts: ['/vacation/takenDays', '/vacation/plannedDays', '/vacation/entitlementDays'], formatter: '.fmt.vacationProgressText' }"/>
+              <ProgressIndicator showValue="false" class="sapUiTinyMarginTop"
+                percentValue="{ parts: ['/vacation/takenDays', '/vacation/plannedDays', '/vacation/entitlementDays'], formatter: '.fmt.vacationPercent' }"
+                state="{ path: '/vacation/warningLevel', formatter: '.fmt.vacationState' }" displayOnly="true"/>
+              <FlexBox renderType="Bare" wrap="Wrap" class="dashKpis">
+                <VBox class="dashKpi">
+                  <Label text="{i18n>entitlement}"/>
+                  <Text class="dashKpiValue" text="{ path: '/vacation/entitlementDays', formatter: '.fmt.days' }"/>
+                </VBox>
+                <VBox class="dashKpi">
+                  <Label text="{i18n>taken}"/>
+                  <Text class="dashKpiValue" text="{ path: '/vacation/takenDays', formatter: '.fmt.days' }"/>
+                </VBox>
+                <VBox class="dashKpi">
+                  <Label text="{i18n>planned}"/>
+                  <Text class="dashKpiValue" text="{ path: '/vacation/plannedDays', formatter: '.fmt.days' }"/>
+                </VBox>
+                <VBox class="dashKpi">
+                  <Label text="{i18n>open}"/>
+                  <ObjectStatus id="openDays" class="dashKpiValue" text="{ path: '/vacation/openDays', formatter: '.fmt.days' }"
+                    state="{ path: '/vacation/openDays', formatter: '.fmt.openDaysState' }"/>
+                </VBox>
+              </FlexBox>
+              <Text class="sapUiTinyMarginTop"
+                text="{ parts: ['/vacation/deadline', '/vacation/deductedDays', '/vacation/carryOverYear'], formatter: '.fmt.entitlementNote' }"/>
+            </VBox>
+          </f:content>
+        </f:Card>
+
+        <!-- Forecast -->
+        <f:Card id="cardForecast" class="dashCard">
+          <f:header>
+            <card:Header title="{i18n>forecast}" subtitle="{ path: '/forecast/targetDate', formatter: '.fmt.date' }" iconSrc="sap-icon://trend-up"/>
+          </f:header>
+          <f:content>
+            <VBox class="dashBody">
+              <Label text="{i18n>targetDate}" labelFor="targetDate"/>
+              <DatePicker id="targetDate" value="{view>/targetDate}" valueFormat="yyyy-MM-dd" displayFormat="dd.MM.yyyy"
+                change=".onTargetDateChange" width="12rem"/>
+              <Label text="{i18n>balanceAtTarget}" class="sapUiSmallMarginTop"/>
+              <ObjectNumber id="forecastNumber" class="dashBig" number="{/forecast/balanceAtTargetText}" unit="Std."
+                state="{ path: '/forecast/balanceAtTarget', formatter: '.fmt.balanceState' }" emphasized="true"/>
+              <Text class="sapUiTinyMarginTop"
+                text="{ parts: ['/forecast/balanceEffectText', '/forecast/compensationDays'], formatter: '.fmt.planEffectText' }"/>
+              <Text text="{i18n>plannedVacationDays}: {/forecast/vacationDays}"/>
+              <ObjectStatus id="expiring" class="sapUiSmallMarginTop"
+                text="{ parts: ['/forecast/expiringVacationDays', '/forecast/vacationYear', '/forecast/vacationDeadline'], formatter: '.fmt.expiringText' }"
+                state="{ path: '/forecast/expiringVacationDays', formatter: '.fmt.expiringState' }"
+                icon="{= ${/forecast/expiringVacationDays} > 0 ? 'sap-icon://alert' : 'sap-icon://accept' }"/>
+            </VBox>
+          </f:content>
+        </f:Card>
+
+        <!-- This week -->
+        <f:Card id="cardWeek" class="dashCard">
+          <f:header>
+            <card:Header title="{i18n>thisWeek}" subtitle="{ parts: ['/week/from', '/week/to'], formatter: '.fmt.weekRange' }" iconSrc="sap-icon://appointment"/>
+          </f:header>
+          <f:content>
+            <VBox class="dashBody">
+              <FlexBox renderType="Bare" wrap="Wrap" class="dashKpis">
+                <VBox class="dashKpi"><Label text="{i18n>target}"/><Text class="dashKpiValue" text="{/week/targetText}"/></VBox>
+                <VBox class="dashKpi"><Label text="{i18n>actual}"/><Text class="dashKpiValue" text="{/week/actualText}"/></VBox>
+                <VBox class="dashKpi">
+                  <Label text="{i18n>difference}"/>
+                  <ObjectStatus class="dashKpiValue" text="{/week/diffText}" state="{ path: '/week/diff', formatter: '.fmt.balanceState' }"/>
+                </VBox>
+              </FlexBox>
+              <Table id="weekTable" items="{/week/visibleDays}" fixedLayout="false" class="sapUiSmallMarginTop">
+                <columns>
+                  <Column><Text text="{i18n>day}"/></Column>
+                  <Column hAlign="End"><Text text="{i18n>target}"/></Column>
+                  <Column hAlign="End"><Text text="{i18n>actual}"/></Column>
+                  <Column hAlign="End"><Text text="{i18n>difference}"/></Column>
+                </columns>
+                <items>
+                  <ColumnListItem highlight="{= ${today} ? 'Information' : 'None' }">
+                    <Text wrapping="false" text="{ parts: ['date', 'holiday', 'customDayOff'], formatter: '.fmt.dayLabel' }"/>
+                    <Text text="{targetText}"/>
+                    <Text text="{actualText}"/>
+                    <ObjectStatus text="{diffText}" state="{ path: 'diff', formatter: '.fmt.balanceState' }"/>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </VBox>
+          </f:content>
+        </f:Card>
+
+        <!-- Months -->
+        <f:Card id="cardMonths" class="dashCardWide">
+          <f:header>
+            <card:Header title="{i18n>months}" subtitle="{i18n>targetActualSince}" iconSrc="sap-icon://calendar"/>
+          </f:header>
+          <f:content>
+            <Table id="monthTable" items="{/months}" noDataText="{i18n>noMonths}" class="dashBody">
+              <columns>
+                <Column><Text text="{i18n>month}"/></Column>
+                <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>target}"/></Column>
+                <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>actual}"/></Column>
+                <Column hAlign="End"><Text text="{i18n>difference}"/></Column>
+                <Column hAlign="End"><Text text="{i18n>cumulative}"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <Text text="{ path: 'month', formatter: '.fmt.month' }"/>
+                  <Text text="{targetText}"/>
+                  <Text text="{actualText}"/>
+                  <ObjectStatus text="{diffText}" state="{ path: 'diff', formatter: '.fmt.balanceState' }"/>
+                  <ObjectNumber number="{cumulativeText}" state="{ path: 'cumulative', formatter: '.fmt.balanceState' }" emphasized="true"/>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </f:content>
+        </f:Card>
+      </FlexBox>
+
+      <Text id="footer" class="dashFooter" visible="{= !!${/generatedAt} }"
+        text="Daten aus Kimai, Stand { path: '/generatedAt', formatter: '.fmt.timestamp' } (bis zu 5 Minuten zwischengespeichert)"/>
+    </Page>
+  </App>
+</mvc:View>

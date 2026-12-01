@@ -1,0 +1,210 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "planner.planning",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": "de"
+    },
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/planner/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": {
+      "minUI5Version": "1.136.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "planner.planning.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": "de"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "routing": {
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "PlannedAbsencesList",
+          "target": "PlannedAbsencesList"
+        },
+        {
+          "pattern": "PlannedAbsences({key}):?query:",
+          "name": "PlannedAbsencesObjectPage",
+          "target": "PlannedAbsencesObjectPage"
+        }
+      ],
+      "targets": {
+        "PlannedAbsencesList": {
+          "type": "Component",
+          "id": "PlannedAbsencesList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/PlannedAbsences",
+              "variantManagement": "None",
+              "initialLoad": "Enabled",
+              "navigation": {
+                "PlannedAbsences": {
+                  "detail": {
+                    "route": "PlannedAbsencesObjectPage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "Multi"
+                  },
+                  "columns": {
+                    "DataField::dateFrom": {
+                      "width": "7rem"
+                    },
+                    "DataField::dateTo": {
+                      "width": "7rem"
+                    },
+                    "DataField::type_code": {
+                      "width": "9rem"
+                    },
+                    "DataField::workdays": {
+                      "width": "7rem"
+                    },
+                    "DataField::effectText": {
+                      "width": "16rem"
+                    },
+                    "DataField::note": {
+                      "width": "auto"
+                    },
+                    "DataField::status_code": {
+                      "width": "7rem"
+                    },
+                    "DataField::kimaiText": {
+                      "width": "14rem"
+                    }
+                  },
+                  "actions": {
+                    "sync": {
+                      "press": "planner.planning.ext.Actions.openSync",
+                      "text": "Mit Kimai synchronisieren…",
+                      "requiresSelection": false,
+                      "enabled": true,
+                      "visible": true
+                    }
+                  }
+                }
+              },
+              "content": {
+                "header": {
+                  "actions": {
+                    "toDashboard": {
+                      "press": "planner.planning.ext.Actions.toDashboard",
+                      "text": "Dashboard",
+                      "enabled": true,
+                      "visible": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PlannedAbsencesObjectPage": {
+          "type": "Component",
+          "id": "PlannedAbsencesObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/PlannedAbsences",
+              "editableHeaderContent": false,
+              "content": {
+                "header": {
+                  "actions": {
+                    "toDashboard": {
+                      "press": "planner.planning.ext.Actions.toDashboard",
+                      "text": "Dashboard",
+                      "enabled": true,
+                      "visible": true
+                    }
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.FieldGroup#General": {
+                  "fields": {
+                    "period": {
+                      "template": "planner.planning.ext.PeriodField",
+                      "label": "Zeitraum",
+                      "position": {
+                        "placement": "Before",
+                        "anchor": "DataField::type_code"
+                      }
+                    }
+                  }
+                },
+                "kimaiEntries/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

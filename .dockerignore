@@ -1,0 +1,17 @@
+# Never put secrets, local data or dev tooling into the image
+.env
+.env.*
+!.env.example
+node_modules
+db/*.sqlite
+db/*.sqlite-*
+data
+test
+scripts
+coverage
+.git
+.github
+.vscode
+*.log
+Dockerfile
+docker-compose.yml

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferien- und Überzeitplaner</title>
+  <style>html, body, body > div { height: 100%; margin: 0; }</style>
+  <!-- Dashboard (start page). Planning apps: planning/webapp, daysoff/webapp -->
+  <script id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/1.136.23/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-language="de-CH"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-async="true"
+    data-sap-ui-resource-roots='{ "planner.dashboard": "./dashboard/webapp/" }'
+    data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+    data-sap-ui-frame-options="trusted">
+  </script>
+</head>
+<body class="sapUiBody sapUiSizeAuto">
+  <div data-sap-ui-component data-name="planner.dashboard" data-id="container" data-settings='{ "id": "planner.dashboard" }' data-height="100%"></div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+code;name;descr
+VACATION;Ferien;Verbraucht Ferientage, Saldo-neutral
+COMPENSATION;Kompensation;Freier Wochentag, kostet 4:48 Saldo
+DAYOFF;Frei;Freier Tag ohne Wirkung auf Saldo und Ferien
